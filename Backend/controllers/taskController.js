@@ -46,5 +46,27 @@ const getTaskById = async (req, res)=>{
         res.status(400).json({message: error.message})
     }
 }
+// get task by pagination GET
+const getTaskByPage = async (req, res)=>{
+    console.log("req.params", req.params)
+    try {
+        const page = parseInt(req.params.page) || 1;
+        const limit = parseInt(req.params.size) || 5;
+        
+        const skip = (page - 1) * limit;
+        const response = await taskModel.find().skip(skip).limit(limit);
 
-module.exports = {createTask, getTask, getTaskById}
+        // const count = await response.countDocuments()
+        res.status(200).json({
+            success: true,
+            currentPage: page,
+            // count,
+            data: response
+        });
+    } catch (error) {
+        console.log("error", error);
+        res.status(400).json({message: error.message})
+    }
+}
+
+module.exports = {createTask, getTask, getTaskById, getTaskByPage }
